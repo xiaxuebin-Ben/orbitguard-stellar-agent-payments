@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitGuard — Policy-Guarded Agent Payments on Stellar</title>
+<style>
+  :root { --bg:#0b0e1a; --card:#141a30; --line:#26305a; --text:#e8ecff; --muted:#93a0c9; --accent:#5eead4; --warn:#fbbf24; --bad:#fb7185; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(1000px 500px at 80% -10%,#1d2a5e,var(--bg)); color:var(--text); }
+  .wrap { max-width:1080px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:34px; margin:0 0 6px; letter-spacing:-.5px; }
+  h1 .g { color:var(--accent); }
+  .sub { color:var(--muted); max-width:760px; line-height:1.55; margin:0 0 26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .card .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.12em; }
+  .card .v { font-size:20px; white-space:nowrap; font-weight:700; margin-top:6px; }
+  .card .v small { font-size:14px; color:var(--muted); font-weight:500; }
+  h2 { font-size:17px; margin:28px 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; color:var(--muted); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:9px 10px; border-bottom:1px solid #1b2342; vertical-align:top; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; word-break:break-all; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .allow { background:#0f3d33; color:var(--accent); }
+  .deny { background:#431c28; color:var(--bad); }
+  .needs-approval { background:#42330d; color:var(--warn); }
+  .approved { background:#123a4d; color:#7dd3fc; }
+  .empty { color:var(--muted); padding:14px 10px; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--muted); font-size:13.5px; margin:4px 0 8px; }
+  .flow b { color:var(--text); background:var(--card); border:1px solid var(--line); padding:6px 11px; border-radius:9px; font-weight:600; }
+  footer { color:var(--muted); font-size:12.5px; margin-top:36px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Orbit<span class="g">Guard</span></h1>
+  <p class="sub">Policy-guarded pay-per-call agent commerce on Stellar. The agent may only spend inside its
+  budget policy; every settlement is verifiable on-chain and every receipt is hash-chained.</p>
+
+  <div class="flow">
+    <b>Agent requests service</b> → <b>402 + invoice</b> → <b>Policy check</b> → <b>Pay on Stellar</b> → <b>Verify + deliver</b> → <b>Hash-chained receipt</b>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="k">Settled calls</div><div class="v" id="settled">–</div></div>
+    <div class="card"><div class="k">Revenue</div><div class="v" id="revenue">–</div></div>
+    <div class="card"><div class="k">Auto-refunds</div><div class="v" id="refunds">–</div></div>
+    <div class="card"><div class="k">Receipt ledger</div><div class="v" id="ledger">–</div></div>
+    <div class="card"><div class="k">Seller</div><div class="v mono" id="seller" style="font-size:12px;padding-top:8px;white-space:normal;word-break:break-all">–</div></div>
+  </div>
+
+  <h2>Policy decisions</h2>
+  <div class="card" style="padding:4px 8px"><table>
+    <thead><tr><th>Service</th><th>Amount</th><th>Decision</th><th>Reason</th></tr></thead>
+    <tbody id="decisions"><tr><td class="empty" colspan="4">No decisions yet — run <span class="mono">npm run demo</span>.</td></tr></tbody>
+  </table></div>
+
+  <h2>Settled receipts (on-chain proof)</h2>
+  <div class="card" style="padding:4px 8px"><table>
+    <thead><tr><th>Service</th><th>Amount</th><th>Ledger</th><th>Transaction</th><th>Receipt hash</th></tr></thead>
+    <tbody id="receipts"><tr><td class="empty" colspan="5">No receipts yet.</td></tr></tbody>
+  </table></div>
+
+  <footer>Stellar testnet · settlement in native XLM or exact USDC via DEX path payment (buyer sends XLM, capped at the policy budget) · invoice bound in tx memo · replay / underpayment / overpayment / expired invoices rejected, wrong amounts auto-refunded.
+  Roadmap: x402 + MPP facilitator settlement (see README).</footer>
+</div>
+<script>
+async function refresh() {
+  const s = await (await fetch("/api/stats")).json();
+  document.getElementById("settled").textContent = s.settledCalls;
+  document.getElementById("revenue").innerHTML = s.revenueXlm + " <small>XLM</small>"
+    + (Number(s.revenueUsdc) ? " · " + s.revenueUsdc + " <small>USDC</small>" : "");
+  document.getElementById("refunds").textContent = s.refunds;
+  document.getElementById("ledger").innerHTML = s.ledger.ok
+    ? "✓ valid <small>(" + s.ledger.entries + " entries)</small>"
+    : "<span style='color:var(--bad)'>✗ broken</span>";
+  document.getElementById("seller").textContent = s.seller;
+  if (s.decisions.length) {
+    document.getElementById("decisions").innerHTML = s.decisions.map(d =>
+      `<tr><td>${d.serviceId}</td><td>${d.amountXlm} XLM</td>
+       <td><span class="pill ${d.decision}">${d.decision}</span></td>
+       <td>${(d.reasons||[]).map(r => r.detail).join("; ")}</td></tr>`).join("");
+  }
+  if (s.receipts.length) {
+    document.getElementById("receipts").innerHTML = s.receipts.map(r =>
+      `<tr><td>${r.serviceId}</td><td>${parseFloat(r.amountXlm)} ${r.asset || "XLM"}</td><td>${r.ledgerSeq ?? "—"}</td>
+       <td class="mono"><a href="${r.explorer}" target="_blank" rel="noopener">${r.txHash.slice(0,16)}…</a></td>
+       <td class="mono">${r.hash.slice(0,16)}…</td></tr>`).join("");
+  }
+}
+refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>

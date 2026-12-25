@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "description": "OrbitGuard \u2014 policy-guarded pay-per-call agent commerce on Stellar. AI agents buy API services inside a budget policy; every settlement is verifiable on-chain and every receipt is hash-chained.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT",
+  "name": "orbitguard",
+  "scripts": {
+    "agent": "node src/agent.js",
+    "demo": "node scripts/demo.js",
+    "setup": "node scripts/setup-testnet.js",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "verify-ledger": "node scripts/verify-ledger.js",
+    "demo:usdc": "node scripts/demo-usdc.js"
+  },
+  "type": "module",
+  "version": "0.5.0"
+}
