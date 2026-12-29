@@ -34,8 +34,6 @@ OrbitGuard is a guarded wallet + pay-per-call service marketplace on Stellar:
   receipt** an auditor can verify in both directions: ledger → chain and
   chain → ledger.
 
-![OrbitGuard dashboard](docs/dashboard.png)
-
 ## Evidence (Stellar testnet, 2026-12-15/16, V4+V5 runs)
 
 | Claim | Proof |
