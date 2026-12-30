@@ -36,6 +36,22 @@ OrbitGuard is a guarded wallet + pay-per-call service marketplace on Stellar:
 
 ## Evidence (Stellar testnet, 2026-12-15/16, V4+V5 runs)
 
+Dashboard snapshot (live at `http://localhost:4020` after `npm start`):
+
+| Settled calls | Revenue | Auto-refunds | Receipt ledger |
+|---|---|---|---|
+| 23 | 13.1 XLM + 0.08 USDC | 5 | valid (28 entries) |
+
+Policy decisions shown on the dashboard: `summarize` 0.3 XLM allow,
+`deep-research` 50 XLM deny (per-call cap + allowlist + daily cap),
+`market-brief` 1.8 XLM human-approved, `risk-scan` 0.5 XLM allow.
+Settled receipts table links every payment to stellar.expert
+(e.g. USDC [`c196b449…`](https://stellar.expert/explorer/testnet/tx/c196b449a253885468b6a5ba1083d395903220ee377dab20dc703b892389bc2d),
+XLM [`89073f10…`](https://stellar.expert/explorer/testnet/tx/89073f10a29a2deb897f0b14f798b4a45b7046de7397d3d3aea1cb710174484c)).
+
+Demo video (118 s, evidence walkthrough): see DoraHacks submission /
+`docs/orbitguard-demo-v6.mp4` in this repo.
+
 | Claim | Proof |
 |---|---|
 | 8 services bought autonomously, settled on-chain, median 4,695 ms / p95 5,558 ms | [`89073f10…`](https://stellar.expert/explorer/testnet/tx/89073f10a29a2deb897f0b14f798b4a45b7046de7397d3d3aea1cb710174484c), [`34ea20ca…`](https://stellar.expert/explorer/testnet/tx/34ea20cadb4346f4c634769a4e3b011e554eea4b97e9a99400cbfa595ae6be1e), [`9805ef81…`](https://stellar.expert/explorer/testnet/tx/9805ef812f67e4c8ce515dcdfcf07672b6ae751077ec35ad0585c717248139c4), [`d25f0657…`](https://stellar.expert/explorer/testnet/tx/d25f06572fbf797ab693478173b62b2c09fba01c88181190239589555d8c6504) + 4 batch calls in [EVIDENCE.md](EVIDENCE.md) |
